@@ -1,139 +1,87 @@
-module.exports = grammar({
-  name: 'corn',
+/**
+ * @file Corn grammar for tree-sitter
+ * @author Jake Stanger <mail@jstanger.dev>
+ * @license MIT
+ */
 
-  extras: $ => [
-    $.comment,
-    /\s/,
-  ],
+/* eslint-disable arrow-parens */
+/* eslint-disable camelcase */
+/* eslint-disable-next-line spaced-comment */
+/// <reference types="tree-sitter-cli/dsl" />
+// @ts-check
+
+const INPUT_NAME = /[A-Za-z_][A-Za-z0-9_]*/;
+
+/**
+ * Digits of one radix, optionally separated by single underscores.
+ *
+ * @param {RegExp} digit
+ */
+function digits(digit) {
+  return seq(repeat1(digit), repeat(seq("_", repeat1(digit))));
+}
+
+module.exports = grammar({
+  name: "corn",
+
+  extras: ($) => [$.comment, /\s/],
 
   rules: {
-    source_file: $ => seq(
-      optional($.assign_block),
-      $.object
-    ),
+    source_file: ($) => seq(optional($.assign_block), $.object),
 
-    assign_block: $ => seq(
-      "let",
-      "{",
-      repeat($.assignment),
-      "}",
-      "in"
-    ),
+    assign_block: ($) => seq("let", "{", repeat($.assignment), "}", "in"),
 
-    assignment: $ => seq(
-      $.input,
-      "=",
-      $.value
-    ),
+    assignment: ($) => seq($.input, "=", $.value),
 
-    input: $ => token(seq(
-      "$",
-      /[A-z_]/,
-      repeat1(/[A-z0-9_]/)
-    )),
+    input: (_) => token(seq("$", INPUT_NAME)),
 
-    value: $ => choice(
-      $.object,
-      $.array,
-      $.input,
-      $.string,
-      $.float,
-      $.integer,
-      $.boolean,
-      $.null
-    ),
+    value: ($) => choice($.object, $.array, $.input, $.string, $.float, $.integer, $.boolean, $.null),
 
-    object: $ => seq(
-      "{",
-      repeat($._object_value),
-      "}"
-    ),
+    object: ($) => seq("{", repeat($._object_value), "}"),
 
-    _object_value: $ => choice(
-      $.pair,
-      $.spread
-    ),
+    _object_value: ($) => choice($.pair, $.spread),
 
-    array: $ => seq(
-      "[",
-      repeat($._array_value),
-      "]"
-    ),
+    array: ($) => seq("[", repeat($._array_value), "]"),
 
-    _array_value: $ => choice(
-      $.value,
-      $.spread
-    ),
+    _array_value: ($) => choice($.value, $.spread),
 
-    pair: $ => seq(
-      $.path,
-      "=",
-      $.value
-    ),
+    pair: ($) => seq($.path, "=", $.value),
 
-    path: $ => seq(
-      $.path_seg,
-      repeat(seq(
-        ".",
-        $.path_seg
-      ))
-    ),
+    path: ($) => seq($.path_seg, repeat(seq(".", $.path_seg))),
 
-    path_seg: $ => choice(
-      repeat1(/[^=.\s]/),
-      seq("'", repeat1(/[^=.\s]/), "'")
-    ),
+    // Braces are excluded so that `}}` closes two objects, a leading quote opens the quoted form. ~keep
+    path_seg: (_) => choice(token(/[^\s.={}"'][^\s.={}]*/), token(seq("'", repeat1(choice(/[^'\\]/, /\\./)), "'"))),
 
-    string: $ => seq(
-      '"',
-      repeat(choice($.input, $.char)),
-      '"'
-    ),
+    string: ($) => seq('"', repeat(choice(alias($._interpolation, $.input), $.char)), token.immediate('"')),
 
-    char: $ => /[^\"\r\n]/,
+    // The `${name}` form exists only inside strings, where a bare `$name` is literal text. ~keep
+    _interpolation: (_) => token.immediate(prec(2, seq("${", INPUT_NAME, "}"))),
 
-    float: $ => seq(
-      optional("-"),
-      /\d+/,
-      ".",
-      /\d+/,
-      optional($._exponent)
-    ),
+    // Immediate, so that whitespace and `//` inside a string are not read as extras. ~keep
+    char: (_) =>
+      token.immediate(prec(1, choice(/[^"\\]/, /\\["\\nrt${}]/, /\\u\{[0-9a-fA-F]{1,6}\}/, /\\u[0-9a-fA-F]{4}/))),
 
-    _exponent: $ => seq(
-      "e",
-      choice("+", "-"),
-      /\d+/
-    ),
+    float: (_) => token(seq(optional("-"), /[0-9]+/, ".", /[0-9]*/, optional(seq(/[eE]/, /[+-]/, /[0-9]+/)))),
 
-    integer: $ => choice(
-      $._hex_integer,
-      $._decimal_integer
-    ),
+    integer: (_) =>
+      token(
+        seq(
+          optional("-"),
+          choice(
+            seq("0x", digits(/[0-9a-fA-F]/)),
+            seq("0o", digits(/[0-7]/)),
+            seq("0b", digits(/[01]/)),
+            digits(/[0-9]/),
+          ),
+        ),
+      ),
 
-    _decimal_integer: $=> seq(
-      optional("-"),
-      /\d+/,
-      repeat(/_?\d+/)
-    ),
-    
-    _hex_integer: $ => seq(
-      "0x",
-      /[0-9a-fA-F]+/
-    ),
+    boolean: (_) => choice("true", "false"),
 
-    boolean: $ => choice(
-      "true",
-      "false"
-    ),
+    null: (_) => "null",
 
-    null: $ => "null",
+    spread: ($) => seq("..", $.input),
 
-    spread: $ => seq(
-      "..",
-      $.input
-    ),
-
-    comment: $ => token(seq('//', /[^\n]*/)),
-  }
+    comment: (_) => token(seq("//", /[^\n]*/)),
+  },
 });

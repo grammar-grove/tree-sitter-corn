@@ -1,0 +1,373 @@
+==================
+Empty object
+==================
+
+{ }
+
+---
+
+(source_file
+  (object))
+
+==================
+Let block, spread and key chaining
+==================
+
+let { $a = { b = 1 } } in {
+  c.'d e'.f = [ ..$a $a ]
+  g = { ..$a }
+}
+
+---
+
+(source_file
+  (assign_block
+    (assignment
+      (input)
+      (value
+        (object
+          (pair
+            (path
+              (path_seg))
+            (value
+              (integer)))))))
+  (object
+    (pair
+      (path
+        (path_seg)
+        (path_seg)
+        (path_seg))
+      (value
+        (array
+          (spread
+            (input))
+          (value
+            (input)))))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (object
+          (spread
+            (input)))))))
+
+==================
+Radix and separated integers
+==================
+
+{ a = 0b10_10 b = 0o7_7 c = -0xab_cd d = 1_000_000 e = -42 }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))))
+
+==================
+Floats
+==================
+
+{ a = -3.14 b = 1.01E+10 c = 2.5e-3 }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (float)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (float)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (float)))))
+
+==================
+Compact values
+==================
+
+{a=["x""y"]b=[truefalse]c={d={}}e=[nullnull]}
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (array
+          (value
+            (string
+              (char)))
+          (value
+            (string
+              (char))))))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (array
+          (value
+            (boolean))
+          (value
+            (boolean)))))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (object
+          (pair
+            (path
+              (path_seg))
+            (value
+              (object))))))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (array
+          (value
+            (null))
+          (value
+            (null)))))))
+
+==================
+Escapes in strings
+==================
+
+{ a = "\"\\\n\$\u{1F33D}é" }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (string
+          (char)
+          (char)
+          (char)
+          (char)
+          (char)
+          (char))))))
+
+==================
+Braced interpolation in a string
+==================
+
+let { $v = "x" } in { a = "${v} $v" }
+
+---
+
+(source_file
+  (assign_block
+    (assignment
+      (input)
+      (value
+        (string
+          (char)))))
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (string
+          (input)
+          (char)
+          (char)
+          (char))))))
+
+==================
+Comment markers and spaces stay inside a string
+==================
+
+{ a = "// b" }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (string
+          (char)
+          (char)
+          (char)
+          (char))))))
+
+==================
+Multiline string
+==================
+
+{ a = "
+b
+" }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (string
+          (char)
+          (char)
+          (char))))))
+
+==================
+Quoted keys with spaces, separators and escaped quotes
+==================
+
+{ 'a b.c=d\'e' = 1 }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))))
+
+==================
+Symbol and unicode keys, one-letter input
+==================
+
+let { $_ = 1 } in { !"£$%^&*()_ = $_ va🌽 = 2 } // done
+
+---
+
+(source_file
+  (assign_block
+    (assignment
+      (input)
+      (value
+        (integer))))
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (input)))
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer))))
+  (comment))
+
+==================
+Plus sign
+:error
+==================
+
+{ a = +1 }
+
+---
+
+
+
+==================
+Trailing digit separator
+:error
+==================
+
+{ a = 1_ }
+
+---
+
+
+
+==================
+Doubled digit separator
+:error
+==================
+
+{ a = 1__0 }
+
+---
+
+
+
+==================
+Triple dot spread
+:error
+==================
+
+{ ...$a }
+
+---
+
+
+
+==================
+Unicode escape without digits
+:error
+==================
+
+{ a = "\u" }
+
+---
+
+
+
+==================
+Unterminated string
+:error
+==================
+
+{ a = "b }
+
+---
+
+
+
+==================
+Top-level array
+:error
+==================
+
+[ ]
+
+---
+
+

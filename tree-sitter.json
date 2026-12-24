@@ -1,0 +1,29 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "corn",
+      "camelcase": "Corn",
+      "scope": "source.corn",
+      "path": ".",
+      "file-types": ["corn"],
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm",
+      "injection-regex": "^corn$"
+    }
+  ],
+  "metadata": {
+    "version": "2.0.0",
+    "license": "MIT",
+    "description": "Corn grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Jake Stanger",
+        "email": "mail@jstanger.dev"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-corn"
+    }
+  }
+}

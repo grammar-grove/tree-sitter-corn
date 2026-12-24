@@ -7,10 +7,11 @@
 
 ; definitions
 
-(assign_block 
+(assign_block
   (assignment
-    (input) 
+    (input)
       @definition.constant))
 
 (value (input) @reference)
-
+(spread (input) @reference)
+(string (input) @reference)

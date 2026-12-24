@@ -1,0 +1,16 @@
+let {
+// <- keyword
+  $v = "x"
+//^ constant
+} in {
+//^ keyword
+  a.b = "${v} y"
+//^ string.special.key
+//       ^ constant
+//            ^ string
+  c = [ 1 2.5 true null ]
+//      ^ number
+//        ^ float
+//            ^ boolean
+//                 ^ keyword
+}
