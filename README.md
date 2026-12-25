@@ -22,6 +22,7 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 ## Known limitations
 
 - The `\uXXXX` escape of Corn 0.10 is still accepted next to `\u{X}`.
+- Values need not be separated: `[truefalse]` is accepted, v0.11 rejects it.
 - Rules that need evaluation are not checked: undeclared inputs, integer overflow, chaining through a non-object.
 
 ## Develop

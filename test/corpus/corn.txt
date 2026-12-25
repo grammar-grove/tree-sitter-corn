@@ -272,7 +272,7 @@ Quoted keys with spaces, separators and escaped quotes
 Symbol and unicode keys, one-letter input
 ==================
 
-let { $_ = 1 } in { !"£$%^&*()_ = $_ va🌽 = 2 } // done
+let { $_ = 1 } in { !£$%^&*()_ = $_ va🌽 = 2 } // done
 
 ---
 
@@ -371,3 +371,35 @@ Top-level array
 ---
 
 
+
+==================
+Quote inside an unquoted key
+:error
+==================
+
+{ the'value = 42 }
+
+---
+
+==================
+Comment without spaces after a value
+==================
+
+{ a = 1 //c
+  b = 2 }
+
+---
+
+(source_file
+  (object
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))
+    (comment)
+    (pair
+      (path
+        (path_seg))
+      (value
+        (integer)))))

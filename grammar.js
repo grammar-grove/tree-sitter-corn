@@ -49,17 +49,17 @@ module.exports = grammar({
 
     path: ($) => seq($.path_seg, repeat(seq(".", $.path_seg))),
 
-    // Braces are excluded so that `}}` closes two objects, a leading quote opens the quoted form. ~keep
-    path_seg: (_) => choice(token(/[^\s.={}"'][^\s.={}]*/), token(seq("'", repeat1(choice(/[^'\\]/, /\\./)), "'"))),
+    // Braces are excluded so that `}}` closes two objects, quotes are only valid around a whole segment. ~keep
+    path_seg: (_) => choice(token(/[^\s.={}"']+/), token(seq("'", repeat1(choice(/[^'\\]/, /\\./)), "'"))),
 
     string: ($) => seq('"', repeat(choice(alias($._interpolation, $.input), $.char)), token.immediate('"')),
 
     // The `${name}` form exists only inside strings, where a bare `$name` is literal text. ~keep
-    _interpolation: (_) => token.immediate(prec(2, seq("${", INPUT_NAME, "}"))),
+    _interpolation: (_) => token.immediate(prec(3, seq("${", INPUT_NAME, "}"))),
 
     // Immediate, so that whitespace and `//` inside a string are not read as extras. ~keep
     char: (_) =>
-      token.immediate(prec(1, choice(/[^"\\]/, /\\["\\nrt${}]/, /\\u\{[0-9a-fA-F]{1,6}\}/, /\\u[0-9a-fA-F]{4}/))),
+      token.immediate(prec(2, choice(/[^"\\]/, /\\["\\nrt${}]/, /\\u\{[0-9a-fA-F]{1,6}\}/, /\\u[0-9a-fA-F]{4}/))),
 
     float: (_) => token(seq(optional("-"), /[0-9]+/, ".", /[0-9]*/, optional(seq(/[eE]/, /[+-]/, /[0-9]+/)))),
 
@@ -82,6 +82,7 @@ module.exports = grammar({
 
     spread: ($) => seq("..", $.input),
 
-    comment: (_) => token(seq("//", /[^\n]*/)),
+    // Above path_seg, which matches a comment without spaces at the same length. ~keep
+    comment: (_) => token(prec(1, seq("//", /[^\n]*/))),
   },
 });
