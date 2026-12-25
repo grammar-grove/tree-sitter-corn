@@ -21,9 +21,14 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- The `\uXXXX` escape of Corn 0.10 is still accepted next to `\u{X}`.
-- Values need not be separated: `[truefalse]` is accepted, v0.11 rejects it.
-- Rules that need evaluation are not checked: undeclared inputs, integer overflow, chaining through a non-object.
+The grammar accepts a few documents that the v0.11 language rejects. Rejecting them would turn files that parse today
+into errors, so they stay.
+
+- The `\uXXXX` escape of Corn 0.10 is still accepted next to `\u{X}`, so that 0.10 files keep parsing.
+- Values need not be separated: `[truefalse]` reads as two booleans.
+
+Rules that need evaluation are not checked, because a parser does not evaluate: undeclared inputs, integer overflow,
+the range of a `\u{X}` code point and chaining through a non-object.
 
 ## Develop
 
